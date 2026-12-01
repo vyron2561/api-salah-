@@ -1,19 +1,18 @@
-import express from "express";
-
 import {
     getHabousData,
     getLatestMonth,
     getCityList
-} from "../lib/habousData.js";
+} from "@/lib/habousData";
 
-const router = express.Router();
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-router.get("/available-cities", async (req, res) => {
+export async function GET() {
     try {
         const data = await getHabousData();
         const month = getLatestMonth(data);
 
-        res.status(200).json({
+        return Response.json({
             cities: getCityList(month),
             coverage: {
                 year: month.annee,
@@ -24,10 +23,11 @@ router.get("/available-cities", async (req, res) => {
     } catch (error) {
         console.error("[Available Cities]", error);
 
-        res.status(503).json({
-            message: "Official Habous city data is currently unavailable."
-        });
+        return Response.json(
+            {
+                message: "Official Habous city data is currently unavailable."
+            },
+            { status: 503 }
+        );
     }
-});
-
-export default router;
+}
