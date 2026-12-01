@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#103b32">
+  <meta name="description" content="Habous Prayer Times API - واجهة برمجية لمواقيت الصلاة والمدن المغربية اعتماداً على بيانات وزارة الأوقاف والشؤون الإسلامية.">
+  <meta name="robots" content="index, follow">
+  <title>Habous API | مواقيت الصلاة المغربية</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles/style.css">
+</head>
+
+<body>
+  <header class="navbar">
+    <a href="/" class="brand">
+      <span class="brand-logo"><img src="/logo.svg" alt=""></span>
+      <span>
+        <strong>Habous API</strong>
+        <small>Morocco Prayer Times</small>
+      </span>
+    </a>
+
+    <nav>
+      <a href="#features">المميزات</a>
+      <a href="#endpoints">المسارات</a>
+      <a href="#playground">جرّب API</a>
+      <a href="/api-docs" class="nav-button">التوثيق ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-pattern"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="live-dot"></span> واجهة برمجية للبيانات المغربية</div>
+
+        <h1>
+          مواقيت الصلاة<br>
+          <span>من مصدرها الرسمي</span>
+        </h1>
+
+        <p class="hero-description">
+          واجهة API بسيطة للمطورين للوصول إلى مواقيت الصلاة والمدن المغربية،
+          اعتماداً على البيانات المنشورة من وزارة الأوقاف والشؤون الإسلامية.
+        </p>
+
+        <div class="hero-actions">
+          <a href="/api-docs" class="button button-gold">استكشف التوثيق <span>←</span></a>
+          <a href="#playground" class="button button-outline">جرّب API مباشرة</a>
+        </div>
+
+        <div class="hero-note">
+          <span>✦</span>
+          بيانات الوزارة — تحديث تلقائي كل 6 ساعات
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="ornament ornament-one"></div>
+        <div class="ornament ornament-two"></div>
+        <div class="arch-card">
+          <div class="arch-inner">
+            <div class="arch-star">✦</div>
+            <div class="arch-arabic">الصلاة</div>
+            <div class="arch-line"></div>
+            <div class="arch-caption">مواقيت المغرب</div>
+            <div class="arch-number">API · 01</div>
+          </div>
+        </div>
+        <div class="floating-tag">Morocco 🇲🇦</div>
+      </div>
+    </section>
+
+    <section class="stats" id="features">
+      <article class="stat-card">
+        <span class="stat-icon">⌖</span>
+        <div><strong id="city-count">—</strong><small>مدينة متاحة</small></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">◷</span>
+        <div><strong>6</strong><small>صلوات يومياً</small></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">↻</span>
+        <div><strong>6h</strong><small>فترة تحديث البيانات</small></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon">⌘</span>
+        <div><strong>REST</strong><small>واجهة JSON بسيطة</small></div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <span class="section-kicker">WHY HABOUS API</span>
+        <h2>كل ما تحتاجه، في واجهة واحدة</h2>
+        <p>مصممة لتسهيل دمج مواقيت الصلاة المغربية في تطبيقاتك.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon">◈</div>
+          <h3>مصدر البيانات</h3>
+          <p>البيانات مأخوذة من الملفات المنشورة على الموقع الرسمي لوزارة الأوقاف والشؤون الإسلامية.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">⌘</div>
+          <h3>سهلة الدمج</h3>
+          <p>استجابات JSON منظمة، ومسارات واضحة، لتسهيل استخدامها في تطبيقات Android والويب.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon">↻</div>
+          <h3>تحديث تلقائي</h3>
+          <p>تتم مراجعة البيانات الرسمية دورياً وتخزين نسخة محلية لتحسين استمرارية الخدمة.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section endpoints-section" id="endpoints">
+      <div class="section-heading">
+        <span class="section-kicker">API ENDPOINTS</span>
+        <h2>مسارات API</h2>
+        <p>ثلاثة مسارات أساسية للوصول إلى البيانات والتحقق من الخدمة.</p>
+      </div>
+
+      <div class="endpoint-list">
+        <article class="endpoint-card">
+          <div class="method">GET</div>
+          <div class="endpoint-info">
+            <strong>المدن المتاحة</strong>
+            <code>/api/v1/available-cities</code>
+            <p>الحصول على قائمة المدن ومعرّفاتها.</p>
+          </div>
+          <a href="/api/v1/available-cities" target="_blank" class="try-link">فتح ↗</a>
+        </article>
+
+        <article class="endpoint-card">
+          <div class="method">GET</div>
+          <div class="endpoint-info">
+            <strong>مواقيت الصلاة</strong>
+            <code>/api/v1/prayer-times?cityId=117</code>
+            <p>الحصول على مواقيت الصلاة حسب معرّف المدينة.</p>
+          </div>
+          <a href="/api/v1/prayer-times?cityId=117" target="_blank" class="try-link">فتح ↗</a>
+        </article>
+
+        <article class="endpoint-card">
+          <div class="method">GET</div>
+          <div class="endpoint-info">
+            <strong>حالة الخدمة</strong>
+            <code>/api/v1/health</code>
+            <p>التحقق من أن الخادم يعمل بشكل طبيعي.</p>
+          </div>
+          <a href="/api/v1/health" target="_blank" class="try-link">فتح ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section playground-section" id="playground">
+      <div class="section-heading">
+        <span class="section-kicker">LIVE PLAYGROUND</span>
+        <h2>جرّب مواقيت الصلاة</h2>
+        <p>اختر مدينة من البيانات الرسمية وشاهد استجابة API مباشرة.</p>
+      </div>
+
+      <div class="playground">
+        <div class="playground-controls">
+          <label for="city-select">اختر المدينة</label>
+          <select id="city-select">
+            <option value="117">أكادير</option>
+          </select>
+          <button id="fetch-times" class="button button-primary">جلب المواقيت</button>
+          <div id="playground-status" class="playground-status">جارٍ تحميل المدن...</div>
+        </div>
+        <div class="result-panel">
+          <div class="result-header">
+            <strong>API Response</strong>
+            <span class="response-type">JSON</span>
+          </div>
+          <pre id="api-result" dir="ltr">{
+  "message": "اختر مدينة ثم اضغط جلب المواقيت"
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="docs-banner">
+      <div>
+        <span class="section-kicker">FOR DEVELOPERS</span>
+        <h2>جاهز لبدء الدمج؟</h2>
+        <p>استكشف التوثيق التفاعلي، جرّب الطلبات، وتعرّف على بنية الاستجابات.</p>
+      </div>
+      <a href="/api-docs" class="button button-gold">افتح Swagger UI ←</a>
+    </section>
+
+    <section class="disclaimer">
+      <strong>تنويه مهم</strong>
+      <p>
+        هذا المشروع واجهة برمجية مستقلة وغير رسمية، وليس تابعاً لوزارة الأوقاف
+        والشؤون الإسلامية ولا يمثلها. مصدر بيانات المواقيت هو الملفات المنشورة
+        على موقع الوزارة الرسمي.
+      </p>
+      <a href="https://habous.gov.ma/?lang=ar" target="_blank" rel="noopener">
+        زيارة الموقع الرسمي للوزارة ↗
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/" class="footer-brand">Habous API</a>
+    <span>صُنع لخدمة المطورين في المغرب 🇲🇦</span>
+    <a href="/api-docs">API Documentation ↗</a>
+  </footer>
+
+  <script src="/scripts/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const BASE_URL = "https://habous.gov.ma";
+const DATA_DIR = path.join(__dirname, "data");
+const CACHE_FILE = path.join(DATA_DIR, "habous-cache.json");
+
+const REFRESH_INTERVAL = 6 * 60 * 60 * 1000;
+
+let snapshot = null;
+let refreshPromise = null;
+
+async function readCache() {
+    try {
+        const content = await fs.readFile(CACHE_FILE, "utf8");
+        const data = JSON.parse(content);
+
+        if (
+            Array.isArray(data.months) &&
+            data.months.length > 0 &&
+            data.hijri
+        ) {
+            snapshot = data;
+            console.log("[Habous] Local cache loaded.");
+            return true;
+        }
+    } catch {
+        // Cache does not exist or is invalid.
+    }
+
+    return false;
+}
+
+async function fetchText(url) {
+    const response = await fetch(url, {
+        headers: {
+            "User-Agent": "Mozilla/5.0 HabousPrayerAPI/1.0",
+            "Accept": "*/*"
+        },
+        signal: AbortSignal.timeout(30000)
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            `Habous HTTP ${response.status}: ${url}`
+        );
+    }
+
+    return response.text();
+}
+
+function extractMonthlyData(source, filename) {
+    const context = {
+        window: {}
+    };
+
+    vm.runInNewContext(
+        source,
+        context,
+        {
+            timeout: 3000,
+            filename
+        }
+    );
+
+    const months = context.window.HORAIRES_MOIS;
+
+    if (!Array.isArray(months) || months.length === 0) {
+        throw new Error(`Invalid monthly data: ${filename}`);
+    }
+
+    const month = months[0];
+
+    if (
+        !Number.isInteger(month.annee) ||
+        !Number.isInteger(month.mois) ||
+        month.fuseau !== "GMT" ||
+        !Array.isArray(month.villes) ||
+        month.villes.length === 0
+    ) {
+        throw new Error(`Invalid month structure: ${filename}`);
+    }
+
+    for (const city of month.villes) {
+        if (
+            !Number.isInteger(city.c) ||
+            typeof city.n !== "string" ||
+            !Array.isArray(city.h) ||
+            city.h.length === 0
+        ) {
+            throw new Error(`Invalid city in ${filename}`);
+        }
+
+        for (const day of city.h) {
+            if (
+                !Array.isArray(day) ||
+                day.length !== 6 ||
+                !day.every(time =>
+                    typeof time === "string" &&
+                    /^\d{2}:\d{2}$/.test(time)
+                )
+            ) {
+                throw new Error(
+                    `Invalid prayer times for ${city.n}`
+                );
+            }
+        }
+    }
+
+    return month;
+}
+
+function extractHijriData(source) {
+    const context = {
+        window: {}
+    };
+
+    vm.runInNewContext(
+        source,
+        context,
+        {
+            timeout: 3000,
+            filename: "hijri.js"
+        }
+    );
+
+    const hijri = context.window.HIJRI;
+
+    if (
+        !hijri ||
+        !Array.isArray(hijri.noms) ||
+        !Array.isArray(hijri.mois)
+    ) {
+        throw new Error("Invalid Hijri data.");
+    }
+
+    return hijri;
+}
+
+function validateMonthConsistency(months) {
+    const reference = months[0];
+
+    const referenceCities = new Map(
+        reference.villes.map(city => [city.c, city.n])
+    );
+
+    for (const month of months) {
+        const ids = new Set();
+
+        for (const city of month.villes) {
+            if (ids.has(city.c)) {
+                throw new Error(
+                    `Duplicate city ID ${city.c} in ${month.annee}-${month.mois}`
+                );
+            }
+
+            ids.add(city.c);
+
+            if (!referenceCities.has(city.c)) {
+                throw new Error(
+                    `Unexpected city ID ${city.c}`
+                );
+            }
+        }
+    }
+}
+
+async function downloadOfficialData() {
+    console.log("[Habous] Checking official website...");
+
+    const homepage = await fetchText(
+        `${BASE_URL}/?lang=ar`
+    );
+
+    const scripts = [
+        ...homepage.matchAll(
+            /<script[^>]+src=["']([^"']+)["']/gi
+        )
+    ].map(match => match[1]);
+
+    const monthlyScripts = [
+        ...new Set(
+            scripts.filter(src =>
+                /(?:^|\/)data\/horaires-\d{4}-\d{2}\.js(?:\?|$)/i.test(src)
+            )
+        )
+    ];
+
+    const hijriScript = scripts.find(src =>
+        /(?:^|\/)data\/hijri\.js(?:\?|$)/i.test(src)
+    );
+
+    if (monthlyScripts.length === 0 || !hijriScript) {
+        throw new Error(
+            "Could not discover official monthly or Hijri files."
+        );
+    }
+
+    console.log(
+        `[Habous] Found ${monthlyScripts.length} monthly files.`
+    );
+
+    const months = [];
+
+    for (const script of monthlyScripts) {
+        const url = new URL(script, BASE_URL).href;
+
+        console.log(`[Habous] Downloading ${url}`);
+
+        const source = await fetchText(url);
+
+        const filename = path.basename(
+            new URL(url).pathname
+        );
+
+        const month = extractMonthlyData(
+            source,
+            filename
+        );
+
+        months.push(month);
+    }
+
+    months.sort((a, b) =>
+        (a.annee * 100 + a.mois) -
+        (b.annee * 100 + b.mois)
+    );
+
+    validateMonthConsistency(months);
+
+    const hijriUrl = new URL(
+        hijriScript,
+        BASE_URL
+    ).href;
+
+    const hijriSource = await fetchText(hijriUrl);
+    const hijri = extractHijriData(hijriSource);
+
+    const result = {
+        source: BASE_URL,
+        timezone: "GMT",
+        updatedAt: new Date().toISOString(),
+        months,
+        hijri
+    };
+
+    await fs.mkdir(DATA_DIR, { recursive: true });
+
+    const temporaryFile = `${CACHE_FILE}.tmp`;
+
+    await fs.writeFile(
+        temporaryFile,
+        JSON.stringify(result),
+        "utf8"
+    );
+
+    await fs.rename(temporaryFile, CACHE_FILE);
+
+    snapshot = result;
+
+    console.log(
+        `[Habous] Updated successfully: ${months.length} months, ${months[months.length - 1].villes.length} cities.`
+    );
+
+    return result;
+}
+
+export async function refreshHabousData() {
+    if (refreshPromise) {
+        return refreshPromise;
+    }
+
+    refreshPromise = downloadOfficialData()
+        .finally(() => {
+            refreshPromise = null;
+        });
+
+    return refreshPromise;
+}
+
+export async function getHabousData() {
+    if (!snapshot) {
+        await readCache();
+    }
+
+    if (!snapshot) {
+        await refreshHabousData();
+    }
+
+    if (!snapshot) {
+        throw new Error("Official Habous data is unavailable.");
+    }
+
+    return snapshot;
+}
+
+export function getLatestMonth(data) {
+    const today = new Date();
+
+    const currentYear = today.getUTCFullYear();
+    const currentMonth = today.getUTCMonth() + 1;
+
+    const matchingMonth = data.months.find(month =>
+        month.annee === currentYear &&
+        month.mois === currentMonth
+    );
+
+    return matchingMonth ||
+        data.months[data.months.length - 1];
+}
+
+export function getHijriDate(dateString, hijri) {
+    const starts = hijri.mois
+        .filter(item => item.debut <= dateString)
+        .sort((a, b) =>
+            a.debut.localeCompare(b.debut)
+        );
+
+    if (starts.length === 0) {
+        return null;
+    }
+
+    const current = starts[starts.length - 1];
+
+    const next = hijri.mois
+        .filter(item => item.debut > current.debut)
+        .sort((a, b) =>
+            a.debut.localeCompare(b.debut)
+        )[0];
+
+    const startDate = new Date(
+        `${current.debut}T00:00:00Z`
+    );
+
+    const targetDate = new Date(
+        `${dateString}T00:00:00Z`
+    );
+
+    const day = Math.floor(
+        (targetDate - startDate) / 86400000
+    ) + 1;
+
+    if (
+        current.duree !== null &&
+        day > current.duree
+    ) {
+        return null;
+    }
+
+    if (next && dateString >= next.debut) {
+        return null;
+    }
+
+    return {
+        day,
+        month: hijri.noms[current.mois - 1] ?? null,
+        year: current.annee
+    };
+}
+
+export function formatGregorianDate(dateString) {
+    const date = new Date(
+        `${dateString}T00:00:00Z`
+    );
+
+    const day = date.getUTCDate();
+    const year = date.getUTCFullYear();
+
+    const monthShort = new Intl.DateTimeFormat(
+        "en",
+        {
+            month: "short",
+            timeZone: "UTC"
+        }
+    ).format(date).toLowerCase();
+
+    const monthLong = new Intl.DateTimeFormat(
+        "en",
+        {
+            month: "long",
+            timeZone: "UTC"
+        }
+    ).format(date);
+
+    return {
+        day,
+        monthShort,
+        monthLong,
+        year,
+        readable: `${day} ${monthShort} ${year}`,
+        formatedDate: `${day}-${monthShort}-${year}`
+    };
+}
+
+export function getCityList(month) {
+    return month.villes.map(city => ({
+        id: city.c,
+        arabicCityName: city.n,
+        frenchCityName: null,
+        ar: city.n,
+        fr: null
+    }));
+}
+
+export async function initializeHabousData() {
+    await readCache();
+
+    try {
+        await refreshHabousData();
+    } catch (error) {
+        console.error(
+            "[Habous] Initial refresh failed:",
+            error.message
+        );
+
+        if (!snapshot) {
+            console.error(
+                "[Habous] No valid local cache is available."
+            );
+        }
+    }
+
+    setInterval(async () => {
+        try {
+            await refreshHabousData();
+        } catch (error) {
+            console.error(
+                "[Habous] Scheduled refresh failed:",
+                error.message
+            );
+        }
+    }, REFRESH_INTERVAL).unref();
+}

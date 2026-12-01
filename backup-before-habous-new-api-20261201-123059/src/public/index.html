@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" href="./logo.svg" type="image/svg" />
+		<link rel="stylesheet" href="./styles/style.css" />
+		<meta name="robots" content="index, follow" />
+		<meta
+			name="description"
+			content="Access Morocco's prayer times and available cities via the Habous Prayer Times API. Unofficial and not affiliated with the official Ministry of Habous and Islamic Affairs."
+		/>
+		<title>Habous Prayer Times API</title>
+	</head>
+
+	<body>
+		<h1>Welcome to Habous Prayer Times API</h1>
+		<p>
+			This API provides access to Morocco's prayer times and information
+			about available cities from the Habous government website. It is
+			unofficial and not affiliated with the official "Ministry of Habous
+			and Islamic Affairs."
+		</p>
+
+		<p>
+			<em
+				><strong>Please note:</strong> This API is hosted on
+				render.com's free tier. Render occasionally spins down free web
+				services that go 15 minutes without receiving inbound traffic.
+				When a request is made, Render resumes the service, causing a
+				brief delay before the API is back up and running. Users may
+				experience this slight delay due to service reactivation.</em
+			>
+		</p>
+
+		<h2>Endpoints</h2>
+
+		<div class="endpoint">
+			<h3>1. Available Cities</h3>
+			<p>
+				This endpoints retrieves a list of available cities on the
+				Habous gov website
+			</p>
+			<h4>Endpoint</h4>
+			<div class="endpoint-code">
+				<pre>
+GET https://habous-prayer-times-api.onrender.com/api/v1/available-cities</pre
+				>
+			</div>
+			<h4>Response</h4>
+			<div class="endpoint-code">
+				<pre>
+{
+  "cities": [
+    {
+      "id": "1",
+      "arabicCityName": "الرباط",
+      "frenshCityName": "Rabat"
+    },
+    {
+      "id": "2",
+      "arabicCityName": "الخميسات",
+      "frenshCityName": "Khémissat"
+    },
+    {
+      "id": "3",
+      "arabicCityName": "تيفلت",
+      "frenshCityName": "Tiflet"
+    },
+
+    // More available cities, there are 191 cities in total
+  ]
+}</pre
+				>
+			</div>
+		</div>
+
+		<div class="endpoint">
+			<h3>2. Prayer Times</h3>
+			<p>
+				This endpoint retrieves prayer times of the current Hijri month
+				for a specific city using the city's ID. If you don't know the
+				ID for a specific city you can use the available-cities endpoint
+				to retreive all the cities available
+			</p>
+			<h4>Endpoint</h4>
+			<div class="endpoint-code">
+				<pre>
+GET https://habous-prayer-times-api.onrender.com/api/v1/prayer-times?cityId={cityId}</pre
+				>
+			</div>
+			<p>
+				Replace <code>{cityId}</code> with the ID of the desired city.
+			</p>
+			<h4>Example Request</h4>
+			<div class="endpoint-code">
+				<pre>
+GET https://habous-prayer-times-api.onrender.com/api/v1/prayer-times?cityId=109</pre
+				>
+			</div>
+			<h4>Example Response</h4>
+			<div class="endpoint-code">
+				<pre>
+{
+  "data": {
+      "city": {
+      "ar": "الرحامنة",
+      "fr": "Rehamna"
+    },
+    "timings": [
+      {
+        "date": {
+          "readable": "15 Nov 2023",
+          "formatedDate": "15-nov-2023",
+          "gregorian": {
+            "day": 15,
+            "month": "November",
+            "year": 2023
+          },
+          "hijri": {
+            "day": 1,
+            "month": "جمادى الأولى",
+            "year": 1445
+          }
+        },
+        "prayers": {
+          "fajr": "06:31",
+          "sunrise": "07:55",
+          "dhuhr": "13:21",
+          "asr": "16:11",
+          "maghrib": "18:38",
+          "ishaa": "19:51"
+        }
+      },
+
+      // More prayer time objects for subsequent dates
+    ]
+  }
+}</pre
+				>
+			</div>
+		</div>
+	</body>
+</html>
