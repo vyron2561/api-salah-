@@ -1,22 +1,23 @@
-import express from "express";
-
 import {
     getHabousData,
     getLatestMonth,
     getHijriDate,
     formatGregorianDate
-} from "../lib/habousData.js";
+} from "@/lib/habousData";
 
-const router = express.Router();
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-router.get("/prayer-times", async (req, res) => {
+export async function GET(request) {
     try {
-        const cityId = Number(req.query.cityId ?? 1);
+        const { searchParams } = new URL(request.url);
+        const cityId = Number(searchParams.get("cityId") ?? 1);
 
         if (!Number.isInteger(cityId) || cityId < 1) {
-            return res.status(400).json({
-                message: "Invalid cityId."
-            });
+            return Response.json(
+                { message: "Invalid cityId." },
+                { status: 400 }
+            );
         }
 
         const data = await getHabousData();
@@ -27,9 +28,12 @@ router.get("/prayer-times", async (req, res) => {
         );
 
         if (!city) {
-            return res.status(404).json({
-                message: "This city ID does not exist in official Habous data."
-            });
+            return Response.json(
+                {
+                    message: "This city ID does not exist in official Habous data."
+                },
+                { status: 404 }
+            );
         }
 
         const timings = city.h.map((times, index) => {
@@ -47,9 +51,7 @@ router.get("/prayer-times", async (req, res) => {
                 String(date.getUTCDate()).padStart(2, "0")
             ].join("-");
 
-            const gregorian = formatGregorianDate(
-                dateString
-            );
+            const gregorian = formatGregorianDate(dateString);
 
             const hijri = getHijriDate(
                 dateString,
@@ -82,7 +84,7 @@ router.get("/prayer-times", async (req, res) => {
             };
         });
 
-        res.status(200).json({
+        return Response.json({
             data: {
                 city: {
                     ar: city.n,
@@ -97,14 +99,14 @@ router.get("/prayer-times", async (req, res) => {
                 source: "Ministry of Habous and Islamic Affairs"
             }
         });
-
     } catch (error) {
         console.error("[Prayer Times]", error);
 
-        res.status(503).json({
-            message: "Official Habous prayer times are currently unavailable."
-        });
+        return Response.json(
+            {
+                message: "Official Habous prayer times are currently unavailable."
+            },
+            { status: 503 }
+        );
     }
-});
-
-export default router;
+}
