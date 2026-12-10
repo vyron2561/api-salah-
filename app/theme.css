@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  color-scheme: dark;
+  --ink: #f7f3e9;
+  --muted: #aaa39a;
+  --surface: #151311;
+  --line: rgba(223,181,68,.18);
+  --green: #dfb544;
+  --green-soft: rgba(223,181,68,.12);
+  --gold: #dfb544;
+  --shadow: 0 18px 50px rgba(0,0,0,.28);
+}
+
+* { scrollbar-color: #66502a #100f0e; }
+html { background: #090909; }
+body {
+  background:
+    radial-gradient(ellipse at 50% -15%, rgba(133,91,29,.17), transparent 48%),
+    radial-gradient(circle at 8% 70%, rgba(105,22,37,.08), transparent 25%),
+    #090909;
+  color: var(--ink);
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app-shell { min-height: 100vh; background: transparent; }
+.topbar {
+  height: 82px;
+  border-bottom: 1px solid rgba(223,181,68,.16);
+  background: rgba(9,9,9,.88);
+  box-shadow: 0 8px 32px rgba(0,0,0,.2);
+  backdrop-filter: blur(18px);
+}
+.topbar-inner { width: min(1240px, calc(100% - 52px)); }
+.brand { gap: 12px; color: var(--ink); text-decoration: none; }
+.brand-mark {
+  width: 48px; height: 48px; border: 1px solid rgba(223,181,68,.55);
+  border-radius: 16px; color: #dfb544;
+  background: linear-gradient(145deg, rgba(223,181,68,.17), rgba(111,19,35,.2));
+  box-shadow: inset 0 0 20px rgba(223,181,68,.06), 0 0 24px rgba(223,181,68,.08);
+}
+.brand-copy strong { color: #f7f1e5; font-size: 21px; font-weight: 900; letter-spacing: 0; }
+.brand-copy small { color: #a9a096; font-size: 10px; }
+.desktop-nav { gap: 5px; }
+.nav-link { color: #a9a096; border: 1px solid transparent; border-radius: 13px; }
+.nav-link:hover { color: #f0d58b; background: rgba(223,181,68,.08); }
+.nav-link.active {
+  color: #f0d58b; border-color: rgba(223,181,68,.24);
+  background: linear-gradient(135deg, rgba(223,181,68,.13), rgba(117,24,39,.12));
+}
+.location-pill {
+  color: #f0d58b; border-color: rgba(223,181,68,.24);
+  background: #151311; border-radius: 15px;
+}
+.location-pill:hover { border-color: rgba(223,181,68,.6); }
+.location-icon { color: #dfb544; background: rgba(223,181,68,.12); }
+.location-copy small { color: #a9a096; }
+.location-copy strong { color: #f7f1e5; }
+.content { width: min(1240px, calc(100% - 52px)); padding-top: 42px; }
+.eyebrow { color: #dfb544; letter-spacing: .1px; }
+.welcome-row h1, .inner-page h1 { color: #f7f3e9; }
+.welcome-row h1 span { color: #dfb544; }
+.welcome-row p, .page-description { color: #aaa39a; }
+.date-badge {
+  color: #d6c7a3; border-color: rgba(223,181,68,.2);
+  background: rgba(22,20,17,.86);
+}
+.date-badge svg { color: #dfb544; }
+
+.hero-card {
+  min-height: 338px; padding: 29px 32px 22px; border: 1px solid rgba(223,181,68,.38);
+  border-radius: 25px;
+  background:
+    linear-gradient(90deg, rgba(7,7,7,.94) 0%, rgba(8,8,8,.76) 48%, rgba(8,8,8,.3) 100%),
+    linear-gradient(0deg, rgba(7,7,7,.72), transparent 65%),
+    url("https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Dome_of_the_Rock_in_sunset.JPG/1280px-Dome_of_the_Rock_in_sunset.JPG") center 43% / cover,
+    #17110d;
+  box-shadow: 0 22px 55px rgba(0,0,0,.4), inset 0 0 0 1px rgba(223,181,68,.06);
+}
+.hero-card::after {
+  content: "الصورة: Zxc0505 · CC BY-SA 3.0";
+  position: absolute; left: 18px; bottom: 7px; z-index: 3;
+  color: rgba(255,255,255,.48); font-size: 8px; direction: ltr;
+}
+.hero-orbit { border-color: rgba(223,181,68,.2); box-shadow: 0 0 0 23px rgba(223,181,68,.04), 0 0 0 49px rgba(223,181,68,.025); }
+.hero-moon { color: rgba(223,181,68,.18); }
+.live-label { color: #f1dca9; }
+.live-label i { background: #dfb544; box-shadow: 0 0 0 5px rgba(223,181,68,.14); }
+.hero-date { color: rgba(255,255,255,.7); }
+.next-prayer-name span { color: #fffaf0; }
+.next-prayer-name strong { color: #dfb544; }
+.countdown-caption { color: rgba(255,255,255,.72); }
+.countdown { color: #f5d783; text-shadow: 0 0 24px rgba(223,181,68,.16); }
+.hero-bottom { border-color: rgba(223,181,68,.22); color: rgba(255,255,255,.68); }
+.hero-bottom svg { color: #dfb544; }
+.hero-state { color: #dfb544; }
+.daily-card, .calendar-panel, .city-panel {
+  color: #f5f0e6; border-color: rgba(223,181,68,.2);
+  border-radius: 22px; background: linear-gradient(145deg, #191613, #100f0e);
+  box-shadow: var(--shadow);
+}
+.daily-icon, .panel-icon {
+  color: #dfb544; background: rgba(223,181,68,.12);
+  border: 1px solid rgba(223,181,68,.14);
+}
+.verified-badge { color: #e5c978; background: rgba(223,181,68,.11); }
+.daily-label, .daily-meta span { color: #aaa39a; }
+.hijri-date, .daily-meta strong { color: #f2dfb0; }
+.daily-divider { background: rgba(223,181,68,.16); }
+.change-city-link { color: #dfb544; border-color: rgba(223,181,68,.16); }
+.change-city-link:hover, .text-button:hover { color: #f1d58a; }
+.coverage-warning {
+  border-color: rgba(223,181,68,.22); border-right-color: #dfb544;
+  background: linear-gradient(110deg, rgba(223,181,68,.1), rgba(96,20,35,.12));
+}
+.coverage-icon { color: #dfb544; background: rgba(223,181,68,.13); }
+.coverage-warning strong { color: #f0d58b; }
+.coverage-warning p { color: #b9ad98; }
+.section-heading h2 { color: #f5f0e6; }
+.text-button { color: #dfb544; }
+
+.prayer-grid { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.prayer-card {
+  position: relative; min-height: 112px; padding: 16px 17px;
+  border: 1px solid rgba(223,181,68,.15); border-radius: 17px;
+  background: linear-gradient(145deg, #191715, #100f0e);
+  box-shadow: 0 9px 24px rgba(0,0,0,.2);
+}
+.prayer-card::before {
+  content: ""; position: absolute; inset: 12px auto 12px 0; width: 2px;
+  border-radius: 3px; background: transparent;
+}
+.prayer-card:hover { transform: translateY(-2px); border-color: rgba(223,181,68,.42); box-shadow: 0 14px 30px rgba(0,0,0,.32); }
+.prayer-card.is-next {
+  border-color: rgba(223,181,68,.62);
+  background: linear-gradient(115deg, rgba(223,181,68,.12), rgba(92,18,34,.13)), #171411;
+  box-shadow: inset 0 0 0 1px rgba(223,181,68,.08), 0 12px 28px rgba(0,0,0,.3);
+}
+.prayer-card.is-next::before { background: #dfb544; }
+.prayer-card.is-unavailable { background: #121110; }
+.prayer-icon { color: #dfb544; background: rgba(223,181,68,.11); }
+.prayer-card.is-next .prayer-icon { color: #f4d47d; background: rgba(223,181,68,.2); }
+.prayer-name { color: #bdb4a5; }
+.prayer-time { color: #f7f1e5; }
+.next-tag { color: #17120a; background: #dfb544; }
+.prayer-unavailable { color: #766e63; }
+.date-strip {
+  border-color: rgba(223,181,68,.16); border-radius: 16px;
+  background: #151311;
+}
+.date-strip-icon { color: #dfb544; background: rgba(223,181,68,.12); }
+.date-strip strong { color: #eee1c2; }
+.date-strip span { color: #aaa39a; }
+.date-strip button { color: #dfb544; background: rgba(223,181,68,.12); }
+.source-note { color: #827b70; }
+.source-note svg { color: #dfb544; }
+
+.inner-page { color: #f5f0e6; }
+.calendar-panel select, .search-box {
+  color: #f5f0e6; border-color: rgba(223,181,68,.2); background: #100f0e;
+}
+.calendar-panel select, .search-box input { color: #f5f0e6; }
+.calendar-help { color: #aaa39a; }
+.calendar-help svg { color: #dfb544; }
+.calendar-prayer { color: #bdb4a5; border-color: rgba(223,181,68,.12); }
+.calendar-prayer strong { color: #dfb544; }
+.calendar-empty { color: #aaa39a; }
+.search-box { color: #dfb544; }
+.search-box input::placeholder { color: #777066; }
+.city-option {
+  border-color: rgba(223,181,68,.12); background: #141210; color: #d8d0c2;
+}
+.city-option:hover { border-color: rgba(223,181,68,.38); background: #1b1712; }
+.city-option.selected {
+  border-color: rgba(223,181,68,.55);
+  background: linear-gradient(120deg, rgba(223,181,68,.13), rgba(101,20,37,.12));
+  color: #f1d58a;
+}
+.city-option-icon, .city-chevron { color: #c29c43; }
+.selected-city { color: #e4c46f; }
+.error-box {
+  border-color: rgba(176,49,64,.4); background: rgba(94,18,31,.24);
+  color: #f0b5b5;
+}
+.error-box button { color: #e4bd65; }
+
+.mobile-nav {
+  border-top: 1px solid rgba(223,181,68,.2);
+  background: rgba(12,11,10,.94); backdrop-filter: blur(20px);
+}
+.mobile-nav button { color: #8e877d; }
+.mobile-nav button.active {
+  color: #e8c66d; background: rgba(223,181,68,.12);
+}
+.mobile-nav button.active svg { stroke-width: 2.3; }
+
+@media (max-width: 900px) {
+  .prayer-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .topbar { height: 72px; }
+  .topbar-inner, .content { width: calc(100% - 28px); }
+  .hero-card { min-height: 295px; padding: 22px 20px 22px; background-position: 58% center; }
+  .hero-card::after { left: 12px; bottom: 5px; font-size: 7px; }
+  .prayer-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+  .prayer-card { min-height: 122px; }
+  .mobile-nav { border-top-color: rgba(223,181,68,.2); }
+}
+@media (max-width: 370px) {
+  .prayer-grid { grid-template-columns: 1fr 1fr; }
+}
