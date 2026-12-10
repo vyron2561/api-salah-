@@ -2,571 +2,243 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-    CalendarDays,
-    MapPin,
-    Moon,
-    Sun,
-    Sunrise,
-    Sunset,
-    Clock3,
-    ChevronDown,
-    ChevronLeft,
-    Compass,
-    Home,
-    Building2,
-    CalendarRange,
-    LoaderCircle,
-    RefreshCw,
-    Search,
-    ShieldCheck,
-    Sparkles
+  Bell, CalendarDays, Check, ChevronDown, ChevronLeft, Clock3, Home,
+  MapPin, Moon, Navigation, Search, Sunrise, Sun, Sunset, Volume2, X
 } from "lucide-react";
 
 const PRAYERS = [
-    { key: "fajr", name: "الفجر", icon: Moon },
-    { key: "sunrise", name: "الشروق", icon: Sunrise },
-    { key: "dhuhr", name: "الظهر", icon: Sun },
-    { key: "asr", name: "العصر", icon: Sun },
-    { key: "maghrib", name: "المغرب", icon: Sunset },
-    { key: "ishaa", name: "العشاء", icon: Moon }
+  { key: "fajr", name: "الفجر", Icon: Moon },
+  { key: "sunrise", name: "الشروق", Icon: Sunrise },
+  { key: "dhuhr", name: "الظهر", Icon: Sun },
+  { key: "asr", name: "العصر", Icon: Sun },
+  { key: "maghrib", name: "المغرب", Icon: Sunset },
+  { key: "ishaa", name: "العشاء", Icon: Moon }
 ];
 
-const DEFAULT_CITY = 117;
-const TABS = [
-    { id: "home", label: "الرئيسية", icon: Home },
-    { id: "calendar", label: "التقويم", icon: CalendarDays },
-    { id: "cities", label: "المدينة", icon: MapPin }
+const HOME_IMAGE = "https://lh3.googleusercontent.com/aida/ALJJyrBEeX9CRyfoxOzdbUDG95zxi1o9y4_2dVd0UBs47Z1bldnXJVni99N6deYPF7h1SakyN3J3TipKh1ok5TvfpcH1iy2XkhO5jnGy_7saLreHOjQ4JfX1INQBhgDUa-MWW27Xn9nJ1y2-A2jdLeHcy9-ZwDvctqu1-X8SDaKmNkh1pL5jNKOqmeAC2yDfoVPX7Xm6EH50sB_-tfcm8W36ZKh2_c15rQxYjILVuuWJolYb7oHdKUyTdoTUaA";
+const ADHAN_IMAGE = "https://lh3.googleusercontent.com/aida/ALJJyrCGFJrMDeibOV3WZ39c_ozsQwF41WGoNkNPE4MGM7Fqk0SbsdhHq6zNmmmUayaJev84Sp_PUkLGYe1GYdDlSrFRVAZOAujE_j0s1jF84meKPSe7uuNk9OGUSyL7DLmrohMNU6fegXgYlZ-tPQlH3OUweIG4LONOFeGnsAdz5o6hWoj_VBFwJkKqHv8ck1m4ZA_zaV0hky8QeZ95hwg4cMwVtYZDrkue42-pk1SR_jGHH4UqSutaCYEWzw";
+
+const HADITHS = [
+  { text: "عن أبي هريرة رضي الله عنه قال: جاء رجل إلى النبي صلى الله عليه وسلم فقال: إني مجهود، فأرسل إلى بعض نسائه فقالت: والذي بعثك بالحق ما عندي إلا ماء، ثم أرسل إلى أخرى فقالت مثل ذلك، حتى قلن كلهن مثل ذلك. فقال: من يضيف هذا الليلة رحمه الله؟", source: "متفق عليه (البخاري ومسلم)" },
+  { text: "عن أبي هريرة رضي الله عنه أنه سمع رسول الله صلى الله عليه وسلم يقول: أرأيتم لو أن نهراً بباب أحدكم يغتسل منه كل يوم خمس مرات، هل يبقى من درنه شيء؟ قالوا: لا يبقى من درنه شيء. قال: فذلك مثل الصلوات الخمس، يمحو الله بهن الخطايا.", source: "متفق عليه (البخاري ومسلم)" },
+  { text: "عن أبي مالك الحارث بن عاصم الأشعري رضي الله عنه قال: قال رسول الله صلى الله عليه وسلم: الطهور شطر الإيمان، والحمد لله تملأ الميزان، والصلاة نور، والصدقة برهان، والصبر ضياء، والقرآن حجة لك أو عليك.", source: "رواه مسلم" },
+  { text: "عن أبي هريرة رضي الله عنه أن رسول الله صلى الله عليه وسلم قال: أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء.", source: "رواه مسلم" }
 ];
 
-function getMoroccoDate() {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Casablanca",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).formatToParts(new Date());
-
-    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    return values.year + "-" + values.month + "-" + values.day;
+function moroccoDate() {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const v = Object.fromEntries(p.map(x => [x.type, x.value]));
+  return v.year + "-" + v.month + "-" + v.day;
 }
-
-function dateKeyFromTiming(item) {
-    const value = item?.date?.formatedDate;
-    if (!value) return null;
-
-    const match = value.match(/^(\d{1,2})-([a-z]{3})-(\d{4})$/i);
-    if (!match) return null;
-
-    const months = {
-        jan: "01", feb: "02", mar: "03", apr: "04",
-        may: "05", jun: "06", jul: "07", aug: "08",
-        sep: "09", oct: "10", nov: "11", dec: "12"
-    };
-
-    const month = months[match[2].toLowerCase()];
-    return month
-        ? match[3] + "-" + month + "-" + match[1].padStart(2, "0")
-        : null;
+function dateKey(item) {
+  const value = item?.date?.formatedDate;
+  if (!value) return null;
+  const m = value.match(/^(\d{1,2})-([a-z]{3})-(\d{4})$/i);
+  if (!m) return null;
+  const months = { jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12" };
+  return months[m[2].toLowerCase()] ? m[3] + "-" + months[m[2].toLowerCase()] + "-" + m[1].padStart(2,"0") : null;
 }
-
-function formatArabicDate(dateString) {
-    if (!dateString) return "";
-    const [year, month, day] = dateString.split("-").map(Number);
-    return new Intl.DateTimeFormat("ar-MA", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Africa/Casablanca"
-    }).format(new Date(Date.UTC(year, month - 1, day, 12)));
+function countdownTo(target, now) {
+  if (!target) return "00:00:00";
+  const diff = Math.max(0, target.getTime() - now.getTime());
+  return [Math.floor(diff/3600000), Math.floor(diff%3600000/60000), Math.floor(diff%60000/1000)].map(n => String(n).padStart(2,"0")).join(":");
 }
-
-function getPrayerDateTime(date, time) {
-    if (!date || !time || !/^\d{1,2}:\d{2}$/.test(time)) return null;
-    const [year, month, day] = date.split("-").map(Number);
-    const [hour, minute] = time.split(":").map(Number);
-    return new Date(year, month - 1, day, hour, minute, 0, 0);
+function timeAt(date, time) {
+  if (!date || !time || !/^\d{1,2}:\d{2}$/.test(time)) return null;
+  const [y,m,d] = date.split("-").map(Number);
+  const [h,min] = time.split(":").map(Number);
+  return new Date(y,m-1,d,h,min,0,0);
 }
-
-function getCountdown(target) {
-    if (!target) return "00:00:00";
-    const diff = Math.max(0, target.getTime() - Date.now());
-    const hours = Math.floor(diff / 3600000);
-    const minutes = Math.floor((diff % 3600000) / 60000);
-    const seconds = Math.floor((diff % 60000) / 1000);
-
-    return [
-        String(hours).padStart(2, "0"),
-        String(minutes).padStart(2, "0"),
-        String(seconds).padStart(2, "0")
-    ].join(":");
+function arabicDate(date) {
+  const [y,m,d] = date.split("-").map(Number);
+  return new Intl.DateTimeFormat("ar-MA", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"Africa/Casablanca" }).format(new Date(Date.UTC(y,m-1,d,12)));
 }
 
 export default function PrayerDashboard() {
-    const [cities, setCities] = useState([]);
-    const [cityId, setCityId] = useState(DEFAULT_CITY);
-    const [prayerData, setPrayerData] = useState(null);
-    const [selectedDate, setSelectedDate] = useState(getMoroccoDate);
-    const [countdown, setCountdown] = useState("00:00:00");
-    const [activeTab, setActiveTab] = useState("home");
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [citySearch, setCitySearch] = useState("");
+  const [cities, setCities] = useState([]);
+  const [cityId, setCityId] = useState(117);
+  const [prayerData, setPrayerData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [now, setNow] = useState(() => new Date());
+  const [screen, setScreen] = useState("home");
+  const [focusedPrayer, setFocusedPrayer] = useState(null);
+  const [cityOpen, setCityOpen] = useState(false);
+  const [citySearch, setCitySearch] = useState("");
+  const [hadithOpen, setHadithOpen] = useState(false);
+  const [hadithIndex, setHadithIndex] = useState(0);
+  const [completed, setCompleted] = useState({});
 
-    useEffect(() => {
-        let cancelled = false;
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
-        async function loadCities() {
-            try {
-                const response = await fetch("/api/v1/available-cities", { cache: "no-store" });
-                if (!response.ok) throw new Error("تعذر تحميل قائمة المدن.");
-                const result = await response.json();
-                if (cancelled) return;
-
-                const list = result.cities || [];
-                setCities(list);
-
-                const agadir = list.find(city => (city.ar || "").includes("أكادير"));
-                const initialCity = list.some(city => city.id === DEFAULT_CITY)
-                    ? DEFAULT_CITY
-                    : agadir?.id ?? list[0]?.id ?? DEFAULT_CITY;
-
-                setCityId(initialCity);
-            } catch (err) {
-                if (!cancelled) setError(err.message || "تعذر الاتصال بالخادم.");
-            }
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/v1/available-cities", { cache: "no-store" })
+      .then(r => { if (!r.ok) throw new Error("تعذر تحميل المدن"); return r.json(); })
+      .then(data => {
+        if (cancelled) return;
+        const list = data.cities || [];
+        setCities(list);
+        if (!list.some(c => c.id === cityId)) {
+          const agadir = list.find(c => (c.ar || "").includes("أكادير"));
+          setCityId(agadir?.id ?? list[0]?.id ?? 117);
         }
+      })
+      .catch(e => { if (!cancelled) setError(e.message); });
+    return () => { cancelled = true; };
+  }, []);
 
-        loadCities();
-        return () => { cancelled = true; };
-    }, []);
+  useEffect(() => {
+    if (!cityId) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    fetch("/api/v1/prayer-times?cityId=" + encodeURIComponent(cityId), { cache: "no-store" })
+      .then(async r => {
+        if (!r.ok) { const body = await r.json().catch(() => ({})); throw new Error(body.message || "تعذر تحميل مواقيت الصلاة"); }
+        return r.json();
+      })
+      .then(data => { if (!cancelled) setPrayerData(data); })
+      .catch(e => { if (!cancelled) setError(e.message || "حدث خطأ غير متوقع"); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [cityId]);
 
-    useEffect(() => {
-        if (!cityId) return;
-        let cancelled = false;
+  const timings = prayerData?.data?.timings || [];
+  const today = moroccoDate();
+  const todayTiming = useMemo(() => timings.find(t => dateKey(t) === today) || null, [timings, today]);
+  const prayerEntries = useMemo(() => PRAYERS.map(p => ({ ...p, time: todayTiming?.prayers?.[p.key] || null })), [todayTiming]);
+  const nextPrayer = useMemo(() => {
+    return prayerEntries.filter(p => p.key !== "sunrise").map(p => ({ ...p, at: timeAt(today, p.time) })).filter(p => p.at && p.at > now).sort((a,b) => a.at-b.at)[0] || null;
+  }, [prayerEntries, today, now]);
+  const cityName = prayerData?.data?.city?.ar || cities.find(c => c.id === cityId)?.ar || "المغرب";
+  const hijri = todayTiming?.date?.hijri;
+  const hijriLabel = hijri?.day ? hijri.day + " " + (hijri.month || "") + " " + (hijri.year || "") + " هـ" : "التاريخ الهجري غير متوفر";
+  const targetPrayer = focusedPrayer || nextPrayer || prayerEntries.find(p => p.key === "fajr");
+  const filteredCities = cities.filter(c => (c.ar || c.arabicCityName || "").includes(citySearch.trim()));
 
-        async function loadPrayerTimes() {
-            setLoading(true);
-            setError("");
-
-            try {
-                const response = await fetch(
-                    "/api/v1/prayer-times?cityId=" + encodeURIComponent(cityId),
-                    { cache: "no-store" }
-                );
-
-                if (!response.ok) {
-                    const body = await response.json().catch(() => ({}));
-                    throw new Error(body.message || "تعذر تحميل مواقيت الصلاة.");
-                }
-
-                const result = await response.json();
-                if (!cancelled) setPrayerData(result);
-            } catch (err) {
-                if (!cancelled) setError(err.message || "حدث خطأ غير متوقع.");
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        }
-
-        loadPrayerTimes();
-        return () => { cancelled = true; };
-    }, [cityId]);
-
-    const timings = prayerData?.data?.timings || [];
-    const coverage = prayerData?.coverage;
-    const todayDate = getMoroccoDate();
-
-    const selectedTiming = useMemo(
-        () => timings.find(item => dateKeyFromTiming(item) === selectedDate) || null,
-        [timings, selectedDate]
-    );
-
-    const hasTodayData = timings.some(item => dateKeyFromTiming(item) === todayDate);
-    const availableDate = selectedTiming ? dateKeyFromTiming(selectedTiming) : null;
-
-    const prayerEntries = useMemo(() => {
-        if (!selectedTiming?.prayers) return [];
-        return PRAYERS.map(prayer => ({
-            ...prayer,
-            time: selectedTiming.prayers[prayer.key] || null
-        }));
-    }, [selectedTiming]);
-
-    const nextPrayer = useMemo(() => {
-        if (!prayerEntries.length || !availableDate || selectedDate !== todayDate) return null;
-
-        const now = new Date();
-        return prayerEntries
-            .filter(item => item.key !== "sunrise")
-            .map(item => ({
-                ...item,
-                at: getPrayerDateTime(availableDate, item.time)
-            }))
-            .filter(item => item.at && !Number.isNaN(item.at.getTime()) && item.at > now)
-            .sort((a, b) => a.at - b.at)[0] || null;
-    }, [prayerEntries, availableDate, selectedDate, todayDate]);
-
-    useEffect(() => {
-        const update = () => setCountdown(getCountdown(nextPrayer?.at));
-        update();
-        const timer = setInterval(update, 1000);
-        return () => clearInterval(timer);
-    }, [nextPrayer]);
-
-    const cityName = prayerData?.data?.city?.ar
-        || cities.find(city => city.id === cityId)?.ar
-        || "المغرب";
-
-    const filteredCities = cities.filter(city => {
-        const name = city.ar || city.arabicCityName || "";
-        return name.includes(citySearch.trim());
-    });
-
-    async function refresh() {
-        if (!cityId) return;
-        setLoading(true);
-        setError("");
-
-        try {
-            const response = await fetch(
-                "/api/v1/prayer-times?cityId=" + encodeURIComponent(cityId),
-                { cache: "no-store" }
-            );
-            if (!response.ok) throw new Error("تعذر تحديث المواقيت حالياً.");
-            setPrayerData(await response.json());
-        } catch (err) {
-            setError(err.message || "تعذر تحديث البيانات.");
-        } finally {
-            setLoading(false);
-        }
+  function openScreen(name, prayer = targetPrayer) {
+    setFocusedPrayer(prayer);
+    setScreen(name);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function selectCity(id) {
+    setCityId(id);
+    setCityOpen(false);
+    setCitySearch("");
+    setScreen("home");
+  }
+  function refresh() {
+    if (cityId) {
+      setLoading(true);
+      fetch("/api/v1/prayer-times?cityId=" + encodeURIComponent(cityId), { cache: "no-store" })
+        .then(r => { if (!r.ok) throw new Error("تعذر تحديث المواقيت"); return r.json(); })
+        .then(setPrayerData).catch(e => setError(e.message)).finally(() => setLoading(false));
     }
+  }
 
-    function chooseCity(id) {
-        setCityId(id);
-        setSelectedDate(getMoroccoDate());
-        setCitySearch("");
-        setActiveTab("home");
-    }
-
-    const hijriDate = selectedTiming?.date?.hijri;
-    const hijriLabel = hijriDate?.day
-        ? hijriDate.day + " " + (hijriDate.month || "") + " " + (hijriDate.year || "") + " هـ"
-        : "التاريخ الهجري غير متوفر";
-
+  if (screen === "adhan") {
     return (
-        <main className="app-shell">
-            <header className="topbar">
-                <div className="topbar-inner">
-                    <a className="brand" href="/" aria-label="صلاتي - الرئيسية">
-                        <span className="brand-mark"><Moon size={22} strokeWidth={1.8} /></span>
-                        <span className="brand-copy">
-                            <strong>صلاتي</strong>
-                            <small>رفيق يومك إلى الصلاة</small>
-                        </span>
-                    </a>
-
-                    <nav className="desktop-nav" aria-label="التنقل الرئيسي">
-                        {TABS.map(tab => {
-                            const Icon = tab.icon;
-                            return (
-                                <button
-                                    key={tab.id}
-                                    className={activeTab === tab.id ? "nav-link active" : "nav-link"}
-                                    onClick={() => setActiveTab(tab.id)}
-                                >
-                                    <Icon size={16} />
-                                    {tab.label}
-                                </button>
-                            );
-                        })}
-                    </nav>
-
-                    <button className="location-pill" onClick={() => setActiveTab("cities")}>
-                        <span className="location-icon"><MapPin size={16} /></span>
-                        <span className="location-copy">
-                            <small>مواقيت الصلاة في</small>
-                            <strong>{cityName}</strong>
-                        </span>
-                        <ChevronDown size={15} />
-                    </button>
-                </div>
-            </header>
-
-            <div className="content">
-                {error && (
-                    <div className="error-box" role="alert">
-                        <span>{error}</span>
-                        <button onClick={refresh}><RefreshCw size={15} /> إعادة المحاولة</button>
-                    </div>
-                )}
-
-                {activeTab === "home" && (
-                    <>
-                        <section className="welcome-row">
-                            <div>
-                                <span className="eyebrow"><Sparkles size={14} /> يومك أجمل بالقرب من الصلاة</span>
-                                <h1>حافظ على صلاتك، <span>تطمئن روحك.</span></h1>
-                                <p>تابع مواقيت الصلاة في مدينتك بكل وضوح وطمأنينة.</p>
-                            </div>
-                            <div className="date-badge">
-                                <CalendarDays size={18} />
-                                <span>{formatArabicDate(todayDate)}</span>
-                            </div>
-                        </section>
-
-                        {!hasTodayData && !loading && (
-                            <div className="coverage-warning" role="status">
-                                <span className="coverage-icon"><CalendarRange size={19} /></span>
-                                <div>
-                                    <strong>ننتظر نشر مواقيت الشهر الحالي</strong>
-                                    <p>
-                                        {coverage
-                                            ? "آخر بيانات رسمية متوفرة: " + coverage.month + "/" + coverage.year + "."
-                                            : "لا تتوفر بيانات رسمية لهذا التاريخ حالياً."}
-                                        {" "}لن نعرض مواقيت شهر سابق على أنها مواقيت اليوم.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-
-                        <section className="dashboard-grid">
-                            <div className="hero-card">
-                                <div className="hero-orbit hero-orbit-one" />
-                                <div className="hero-orbit hero-orbit-two" />
-                                <div className="hero-content">
-                                    <div className="hero-top">
-                                        <span className="live-label"><i /> الصلاة القادمة</span>
-                                        <span className="hero-date">{selectedDate === todayDate ? "اليوم" : formatArabicDate(selectedDate)}</span>
-                                    </div>
-
-                                    {loading && !prayerData ? (
-                                        <div className="hero-state">
-                                            <LoaderCircle className="spin" size={26} />
-                                            <span>جارٍ تحميل المواقيت...</span>
-                                        </div>
-                                    ) : selectedDate !== todayDate && selectedTiming ? (
-                                        <div className="hero-state">
-                                            <CalendarDays size={28} />
-                                            <div>
-                                                <strong>مواقيت التاريخ المختار</strong>
-                                                <span>اختر اليوم من التقويم لمتابعة الصلاة القادمة.</span>
-                                            </div>
-                                        </div>
-                                    ) : !hasTodayData ? (
-                                        <div className="hero-state">
-                                            <CalendarRange size={29} />
-                                            <div>
-                                                <strong>المواقيت لم تُنشر بعد</strong>
-                                                <span>ستظهر هنا تلقائياً عند توفر البيانات الرسمية.</span>
-                                            </div>
-                                        </div>
-                                    ) : nextPrayer ? (
-                                        <>
-                                            <div className="next-prayer-name">
-                                                <span>{nextPrayer.name}</span>
-                                                <strong>{nextPrayer.time}</strong>
-                                            </div>
-                                            <div className="countdown-caption">الوقت المتبقي على الأذان</div>
-                                            <div className="countdown" dir="ltr">{countdown}</div>
-                                        </>
-                                    ) : (
-                                        <div className="hero-state">
-                                            <Moon size={28} />
-                                            <div>
-                                                <strong>أتممت صلوات اليوم</strong>
-                                                <span>نسأل الله القبول، نلتقي مع صلاة الفجر.</span>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <div className="hero-bottom">
-                                        <span><Clock3 size={15} /> حسب توقيت المغرب</span>
-                                        <span>{coverage ? "آخر تحديث: " + coverage.month + "/" + coverage.year : "المصدر الرسمي"}</span>
-                                    </div>
-                                </div>
-                                <div className="hero-moon"><Moon size={118} strokeWidth={0.7} /></div>
-                            </div>
-
-                            <aside className="daily-card">
-                                <div className="daily-card-top">
-                                    <span className="daily-icon"><CalendarDays size={19} /></span>
-                                    <span className="verified-badge"><ShieldCheck size={14} /> مصدر موثوق</span>
-                                </div>
-                                <span className="daily-label">التاريخ الهجري</span>
-                                <strong className="hijri-date">{hijriLabel}</strong>
-                                <div className="daily-divider" />
-                                <div className="daily-meta">
-                                    <span>المدينة</span>
-                                    <strong>{cityName}</strong>
-                                </div>
-                                <div className="daily-meta">
-                                    <span>مصدر المواقيت</span>
-                                    <strong>وزارة الأوقاف</strong>
-                                </div>
-                                <button className="change-city-link" onClick={() => setActiveTab("cities")}>
-                                    تغيير المدينة <ChevronLeft size={16} />
-                                </button>
-                            </aside>
-                        </section>
-
-                        <section className="section-heading">
-                            <div>
-                                <span className="eyebrow">مواعيد اليوم</span>
-                                <h2>مواقيت الصلاة</h2>
-                            </div>
-                            <button className="text-button" onClick={() => setActiveTab("calendar")}>
-                                التقويم الكامل <ChevronLeft size={16} />
-                            </button>
-                        </section>
-
-                        <section className="prayer-grid">
-                            {PRAYERS.map(prayer => {
-                                const Icon = prayer.icon;
-                                const entry = prayerEntries.find(item => item.key === prayer.key);
-                                const isNext = prayer.key === nextPrayer?.key;
-                                return (
-                                    <article
-                                        className={"prayer-card" + (isNext ? " is-next" : "") + (!entry?.time ? " is-unavailable" : "")}
-                                        key={prayer.key}
-                                    >
-                                        <div className="prayer-card-top">
-                                            <span className="prayer-icon"><Icon size={20} strokeWidth={1.8} /></span>
-                                            {isNext && <span className="next-tag">القادمة</span>}
-                                        </div>
-                                        <span className="prayer-name">{prayer.name}</span>
-                                        <strong className="prayer-time">{entry?.time || "— —"}</strong>
-                                        {!entry?.time && <span className="prayer-unavailable">بانتظار البيانات</span>}
-                                    </article>
-                                );
-                            })}
-                        </section>
-
-                        <section className="date-strip">
-                            <span className="date-strip-icon"><CalendarRange size={21} /></span>
-                            <div>
-                                <strong>{selectedTiming?.date?.readable || "بيانات التاريخ الحالي"}</strong>
-                                <span>{hijriLabel}</span>
-                            </div>
-                            <button onClick={() => setActiveTab("calendar")} aria-label="فتح التقويم">
-                                <ChevronLeft size={19} />
-                            </button>
-                        </section>
-                    </>
-                )}
-
-                {activeTab === "calendar" && (
-                    <section className="inner-page">
-                        <span className="eyebrow"><CalendarDays size={14} /> تنظيم يومك</span>
-                        <h1>تقويم الصلاة</h1>
-                        <p className="page-description">اختر يوماً من البيانات الرسمية المتاحة لعرض مواقيت الصلاة.</p>
-                        <div className="calendar-layout">
-                            <div className="calendar-panel">
-                                <div className="panel-heading">
-                                    <span className="panel-icon"><CalendarRange size={19} /></span>
-                                    <div><strong>اختر التاريخ</strong><small>الأيام المتوفرة في المصدر الرسمي</small></div>
-                                </div>
-                                <select
-                                    id="day-picker"
-                                    value={timings.some(item => dateKeyFromTiming(item) === selectedDate) ? selectedDate : ""}
-                                    onChange={event => setSelectedDate(event.target.value)}
-                                >
-                                    <option value="" disabled>اختر يوماً متاحاً</option>
-                                    {timings.map(item => {
-                                        const key = dateKeyFromTiming(item);
-                                        return key ? <option key={key} value={key}>{item.date.readable}</option> : null;
-                                    })}
-                                </select>
-                                <div className="calendar-help">
-                                    <ShieldCheck size={16} />
-                                    <span>نعرض الأيام التي تتوفر لها بيانات رسمية فقط.</span>
-                                </div>
-                            </div>
-
-                            <div className="calendar-panel calendar-results">
-                                <div className="panel-heading">
-                                    <span className="panel-icon"><Clock3 size={19} /></span>
-                                    <div>
-                                        <strong>مواقيت اليوم المختار</strong>
-                                        <small>{selectedTiming?.date?.readable || "لم يتم اختيار يوم متاح"}</small>
-                                    </div>
-                                </div>
-                                {prayerEntries.length ? (
-                                    <div className="calendar-prayers">
-                                        {prayerEntries.map(item => (
-                                            <div className="calendar-prayer" key={item.key}>
-                                                <span>{item.name}</span>
-                                                <strong>{item.time || "غير متاح"}</strong>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="calendar-empty">
-                                        <CalendarRange size={27} />
-                                        <span>اختر يوماً من القائمة لعرض المواقيت.</span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </section>
-                )}
-
-                {activeTab === "cities" && (
-                    <section className="inner-page">
-                        <span className="eyebrow"><MapPin size={14} /> مواقيت حسب موقعك</span>
-                        <h1>اختر مدينتك</h1>
-                        <p className="page-description">نعرض لك المواقيت المحلية للمدينة التي تختارها.</p>
-                        <div className="city-panel">
-                            <div className="search-box">
-                                <Search size={18} />
-                                <input
-                                    value={citySearch}
-                                    onChange={event => setCitySearch(event.target.value)}
-                                    placeholder="ابحث عن مدينة..."
-                                    aria-label="البحث عن مدينة"
-                                />
-                            </div>
-                            <div className="city-list">
-                                {filteredCities.map(city => (
-                                    <button
-                                        key={city.id}
-                                        className={"city-option" + (city.id === cityId ? " selected" : "")}
-                                        onClick={() => chooseCity(city.id)}
-                                    >
-                                        <span className="city-option-icon"><Building2 size={17} /></span>
-                                        <span className="city-option-name">{city.ar || city.arabicCityName}</span>
-                                        {city.id === cityId
-                                            ? <span className="selected-city"><ShieldCheck size={15} /> الحالية</span>
-                                            : <ChevronLeft size={16} className="city-chevron" />}
-                                    </button>
-                                ))}
-                                {!filteredCities.length && <p className="empty-state">لم يتم العثور على مدينة بهذا الاسم.</p>}
-                            </div>
-                        </div>
-                    </section>
-                )}
-
-                <footer className="source-note">
-                    <Compass size={15} />
-                    <span>مواقيت الصلاة وفق البيانات المنشورة من وزارة الأوقاف والشؤون الإسلامية بالمغرب</span>
-                </footer>
-            </div>
-
-            <nav className="mobile-nav" aria-label="التنقل الرئيسي">
-                {TABS.map(tab => {
-                    const Icon = tab.icon;
-                    return (
-                        <button
-                            key={tab.id}
-                            className={activeTab === tab.id ? "active" : ""}
-                            onClick={() => setActiveTab(tab.id)}
-                        >
-                            <Icon size={20} />
-                            <span>{tab.label}</span>
-                        </button>
-                    );
-                })}
-            </nav>
-        </main>
+      <main className="reference-screen adhan-screen">
+        <div className="adhan-art" style={{ backgroundImage: "url('" + ADHAN_IMAGE + "')" }} />
+        <header className="screen-header">
+          <div className="screen-kicker"><Volume2 size={17}/> الأذان</div>
+          <h1>صلاة {targetPrayer?.name || "الصلاة القادمة"}</h1>
+          <p>{cityName}</p>
+        </header>
+        <div className="adhan-rings" aria-hidden="true"><span/><span/><span/><div className="adhan-symbol"><Volume2 size={35}/></div></div>
+        <footer className="screen-actions">
+          <button className="gold-button" onClick={() => setScreen("reminder")}>الانتقال إلى التذكير</button>
+          <button className="quiet-button" onClick={() => setScreen("home")}>إغلاق</button>
+        </footer>
+      </main>
     );
+  }
+
+  if (screen === "reminder") {
+    return (
+      <main className="reference-screen reminder-screen">
+        <header className="reminder-photo" style={{ backgroundImage: "url('" + HOME_IMAGE + "')" }} />
+        <section className="reminder-content">
+          <div className="reminder-emblem"><Moon size={26}/></div>
+          <h1>حان وقت الصلاة</h1>
+          <p className="reminder-message">الصلاة صلة بينك وبين الله، فلا تجعل الدنيا تشغلك عنها</p>
+          <div className="prayer-status"><span>صلاة {targetPrayer?.name || "الصلاة"}</span><i/> <span>{targetPrayer?.time || "--:--"}</span></div>
+          {completed[targetPrayer?.key] && <div className="completed-note"><Check size={17}/> تقبل الله صلاتك — تم تسجيل الصلاة</div>}
+        </section>
+        <footer className="reminder-actions">
+          <button className="confirm-button" onClick={() => setCompleted(v => ({ ...v, [targetPrayer?.key]: true }))}>أقسم بالله العلي العظيم حتى صليت</button>
+          <button className="quiet-button" onClick={() => setScreen("home")}>العودة إلى المواقيت</button>
+        </footer>
+      </main>
+    );
+  }
+
+  return (
+    <main className="reference-app">
+      <header className="site-header">
+        <a className="site-brand" href="/" onClick={e => { e.preventDefault(); setScreen("home"); }}>
+          <span className="brand-icon"><Moon size={20}/></span>
+          <span><strong>صلاتك</strong><small>مواقيت الصلاة</small></span>
+        </a>
+        <nav className="screen-nav" aria-label="التنقل">
+          <button className="active" onClick={() => setScreen("home")}><Home size={16}/> المواقيت</button>
+          <button onClick={() => openScreen("adhan")}><Volume2 size={16}/> الأذان</button>
+          <button onClick={() => openScreen("reminder")}><Bell size={16}/> التذكير</button>
+        </nav>
+        <button className="city-trigger" onClick={() => setCityOpen(true)}><MapPin size={17}/><span>{cityName}</span><ChevronDown size={14}/></button>
+      </header>
+
+      {error && <div className="api-error" role="alert">{error}<button onClick={refresh}>إعادة المحاولة</button></div>}
+
+      <section className="home-hero" style={{ backgroundImage: "linear-gradient(180deg,rgba(16,19,26,.38),rgba(16,19,26,.88) 60%,#10131a),url('" + HOME_IMAGE + "')" }}>
+        <button className="hero-location" onClick={() => setCityOpen(true)}><MapPin size={16}/>{cityName}</button>
+        <div className="next-prayer-block">
+          <span className="hero-overline">الصلاة القادمة</span>
+          <h1>{loading ? "..." : nextPrayer?.name || "الفجر"}</h1>
+          <div className="hero-countdown" dir="ltr">{loading ? "--:--:--" : nextPrayer ? countdownTo(nextPrayer.at, now) : "00:00:00"}</div>
+          <span className="countdown-label">الوقت المتبقي للأذان</span>
+        </div>
+        <div className="hero-bottom-line"><span><Clock3 size={14}/> {arabicDate(today)}</span><span>حسب توقيت المغرب</span></div>
+      </section>
+
+      <div className="home-content">
+        <section className="prayer-section">
+          <div className="section-title"><div><span>جدول اليوم</span><h2>مواقيت الصلاة</h2></div><span className="date-chip"><CalendarDays size={15}/>{arabicDate(today)}</span></div>
+          <div className="prayer-list">
+            {prayerEntries.map((p, index) => {
+              const Icon = p.Icon;
+              const isNext = p.key === nextPrayer?.key;
+              return <button key={p.key} className={"prayer-row" + (isNext ? " current" : "")} onClick={() => openScreen("adhan", p)}>
+                <span className="prayer-row-name"><span className="prayer-row-icon"><Icon size={19}/></span><strong>{p.name}</strong>{isNext && <em>القادمة</em>}</span>
+                <span className="prayer-row-time">{p.time || "غير متوفر"}</span>
+              </button>;
+            })}
+            {!todayTiming && !loading && <p className="no-data">لا تتوفر مواقيت منشورة لهذا اليوم في المصدر الرسمي.</p>}
+          </div>
+        </section>
+
+        <section className="hadith-card" onClick={() => setHadithOpen(true)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setHadithOpen(true); }}>
+          <div className="hadith-heading"><span className="hadith-icon"><Moon size={18}/></span><div><span>نورٌ من السنة</span><h3>حديث اليوم</h3></div><ChevronLeft size={18}/></div>
+          <p>{HADITHS[hadithIndex].text}</p>
+          <footer><span>{HADITHS[hadithIndex].source}</span><button onClick={e => { e.stopPropagation(); setHadithIndex(i => (i+1)%HADITHS.length); }}>حديث آخر</button></footer>
+        </section>
+      </div>
+
+      <footer className="site-footer"><span>مواقيت الصلاة حسب البيانات المنشورة من وزارة الأوقاف والشؤون الإسلامية</span><button onClick={() => openScreen("adhan")}>معاينة شاشة الأذان</button></footer>
+
+      {cityOpen && <div className="modal-backdrop" onClick={() => setCityOpen(false)}>
+        <section className="city-modal" role="dialog" aria-modal="true" aria-label="اختيار المدينة" onClick={e => e.stopPropagation()}>
+          <header><div><span>الموقع</span><h2>اختر مدينتك</h2></div><button className="modal-close" onClick={() => setCityOpen(false)} aria-label="إغلاق"><X size={20}/></button></header>
+          <label className="city-search"><Search size={17}/><input value={citySearch} onChange={e => setCitySearch(e.target.value)} placeholder="ابحث عن مدينة مغربية..."/></label>
+          <div className="city-options">{filteredCities.map(city => <button key={city.id} className={city.id === cityId ? "selected" : ""} onClick={() => selectCity(city.id)}><MapPin size={16}/><span>{city.ar || city.arabicCityName}</span>{city.id === cityId && <Check size={16}/>}</button>)}</div>
+        </section>
+      </div>}
+
+      {hadithOpen && <div className="modal-backdrop" onClick={() => setHadithOpen(false)}><section className="hadith-modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setHadithOpen(false)}><X size={20}/></button><span>حديث اليوم</span><p>{HADITHS[hadithIndex].text}</p><small>{HADITHS[hadithIndex].source}</small><div><button onClick={() => setHadithIndex(i => (i+HADITHS.length-1)%HADITHS.length)}>السابق</button><button onClick={() => setHadithIndex(i => (i+1)%HADITHS.length)}>التالي</button></div></section></div>}
+    </main>
+  );
 }
